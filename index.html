@@ -938,12 +938,19 @@
         "Driver",
         "PIC",
       ];
+      // Suggestions only: any job title can be typed in.
+      const jobTitleList = document.createElement("datalist");
+      jobTitleList.id = "job-title-options";
+      jobTitleList.innerHTML = jobTitles
+        .map((title) => `<option value="${escapeHtml(title)}"></option>`)
+        .join("");
+      document.body.append(jobTitleList);
       const createEmployeeRow = () => {
         const row = document.createElement("tr");
         row.innerHTML = `
           <td><img class="employee-thumb is-hidden" alt="Employee photo preview"><input type="file" accept="image/*" data-asset="photo" aria-label="Employee photo"></td>
           <td><input data-field="employeeName" placeholder="Employee name" aria-label="Employee name"></td>
-          <td><select data-field="jobTitle" aria-label="Job title"><option value="" selected>Select role</option>${jobTitles.map((title) => `<option value="${escapeHtml(title)}">${escapeHtml(title)}</option>`).join("")}</select></td>
+          <td><input data-field="jobTitle" list="job-title-options" placeholder="Type or pick a job title" aria-label="Job title"></td>
           <td><input data-field="employeeId" placeholder="Employee ID" aria-label="Employee ID"></td>
           <td><input data-field="companyAddress" value="#648 Unit 11 &amp; 12, Quirino Highway, Brgy. Bagbag, Novaliches, Quezon City, Philippines, 1116" placeholder="Company address" aria-label="Company address"></td>
           <td><input data-field="emergencyPerson" placeholder="Contact person" aria-label="Emergency contact person"></td>
@@ -1362,7 +1369,8 @@
             stage.replaceChildren(copy);
             const canvas = await html2canvas(copy, {
               backgroundColor: "#ffffff",
-              scale: 3,
+              // 560px x 6 is about 300 dpi across the A4 landscape page.
+              scale: 6,
               logging: false,
               useCORS: true,
             });
@@ -1373,8 +1381,8 @@
             const width = canvas.width * scale;
             const height = canvas.height * scale;
             pdf.addImage(
-              canvas.toDataURL("image/jpeg", 0.92),
-              "JPEG",
+              canvas,
+              "PNG",
               (pageWidth - width) / 2,
               (pageHeight - height) / 2,
               width,
@@ -1411,11 +1419,10 @@
       };
       const renderIdCardCanvas = async (source) => {
         await document.fonts.ready;
-        // Scale 3 is still over 400 dpi on the printed card; white backing lets
-        // the image be stored as JPEG, which is much faster and smaller than PNG.
+        // Scale 5 is about 700 dpi on the printed card, so text stays crisp.
         return html2canvas(source, {
           backgroundColor: "#ffffff",
-          scale: 3,
+          scale: 5,
           logging: false,
           useCORS: true,
           allowTaint: false,
@@ -1495,9 +1502,10 @@
                   cardHeight,
                 );
                 const slotX = sheetLeft + left + side * (cardWidth + pairGap);
+                // PNG is lossless: JPEG smudges small text and thin lines.
                 pdf.addImage(
-                  canvas.toDataURL("image/jpeg", 0.92),
-                  "JPEG",
+                  canvas,
+                  "PNG",
                   slotX + (cardWidth - frame.width) / 2,
                   y + (cardHeight - frame.height) / 2,
                   frame.width,
@@ -1562,7 +1570,7 @@
                 );
                 image.style.width = `${frame.width}mm`;
                 image.style.height = `${frame.height}mm`;
-                image.src = canvas.toDataURL("image/jpeg", 0.95);
+                image.src = canvas.toDataURL("image/png");
                 canvas.width = 0;
                 canvas.height = 0;
                 wrapper.append(image);
