@@ -518,7 +518,8 @@ input[type="file"]::file-selector-button {
 }
 /*
  * Site ID: landscape card drawn over the cleaned template images. Positions are
- * percentages of the 1011x639 template so they scale with the card.
+ * percentages of the template (3033x1917, drawn at 3x so fixed text stays
+ * sharp in 6x PDF exports) so they scale with the card.
  */
 .id-card.site-card {
   width: 486px;
