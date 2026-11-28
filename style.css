@@ -104,6 +104,7 @@ button {
 .workspace.id-mode {
   grid-template-columns: minmax(0, 1fr);
 }
+.workspace.id-mode .editor-panel,
 .workspace.id-mode .preview-panel {
   min-height: 0;
 }
