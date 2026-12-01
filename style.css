@@ -526,18 +526,24 @@ input[type="file"]::file-selector-button {
   width: 486px;
   height: 307px;
   border: 1px solid rgba(21, 92, 69, 0.18);
-  background-color: #fff;
-  background-position: center;
-  background-repeat: no-repeat;
-  background-size: 100% 100%;
+  background: #fff;
   text-align: left;
 }
+/*
+ * The template is an <img>, not a CSS background: html2canvas shrinks
+ * background images to the card's CSS size before scaling up, which blurred
+ * the template in PDFs and prints. An <img> is drawn at full resolution.
+ */
+.site-card .site-template {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
 .id-card.site-front-card {
-  background-image: url("site-id-front.png");
   font-family: "Montserrat", sans-serif;
 }
 .id-card.site-back-card {
-  background-image: url("site-id-back.png");
   color: #231f55;
   font-family: "Poppins", sans-serif;
 }
@@ -549,7 +555,7 @@ input[type="file"]::file-selector-button {
   grid-column: 1 / -1;
   max-width: none;
 }
-.site-card img:not(.has-image) {
+.site-card img:not(.has-image, .site-template) {
   display: none;
 }
 .site-photo {
